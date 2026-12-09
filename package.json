@@ -17,7 +17,8 @@
     "db:seed": "tsx scripts/seed-dev.ts",
     "moderate:pending": "tsx --env-file-if-exists=.env.local scripts/moderate-pending.ts",
     "db:migrate": "tsx --env-file-if-exists=.env.local scripts/migrate.ts",
-    "vercel-build": "npm run db:migrate && next build"
+    "vercel-build": "npm run db:migrate && next build",
+    "test:report": "rm -rf allure-results allure-report && vitest run; status=$?; allure generate && exit $status"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.13.0",
@@ -42,6 +43,8 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.3.0",
+    "allure": "3.33.0",
+    "allure-vitest": "3.15.0",
     "drizzle-kit": "^0.31.11",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",

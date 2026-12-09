@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "claude/**"]
   pull_request:
     branches: [main]
 
@@ -32,6 +32,26 @@ jobs:
 
       - name: Run checks
         run: npm run check
+
+      # The test run above writes Allure results; turn them into one HTML file.
+      # Runs even when checks fail, so failing tests show up in the report.
+      - name: Generate Allure report
+        if: ${{ !cancelled() && hashFiles('allure-results/*.json') != '' }}
+        run: |
+          npx allure generate
+          node -e '
+            const s = require("./allure-report/summary.json");
+            const rows = Object.entries(s.stats).map(([k, v]) => `| ${k} | ${v} |`);
+            console.log(["## Allure test report", "", `Status: **${s.status}**`, "", "| Result | Tests |", "|---|---|", ...rows, "", "Download the `allure-report` artifact and open `index.html`."].join("\n"));
+          ' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Allure report
+        if: ${{ !cancelled() && hashFiles('allure-report/index.html') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: allure-report/
+          retention-days: 14
 
       - name: Build
         run: npm run build

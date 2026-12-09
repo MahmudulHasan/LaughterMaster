@@ -11,6 +11,14 @@ export default defineConfig({
   // Resolves the `@/*` alias from tsconfig.json.
   resolve: { tsconfigPaths: true },
   test: {
+    // Allure (`npm run test:report`): every run writes raw results to
+    // allure-results/ (gitignored); `allure generate` turns them into an HTML
+    // report. CI uploads that report as an artifact.
+    setupFiles: ["allure-vitest/setup"],
+    reporters: [
+      "default",
+      ["allure-vitest/reporter", { resultsDir: "allure-results" }],
+    ],
     projects: [
       {
         extends: true,

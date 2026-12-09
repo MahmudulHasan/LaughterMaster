@@ -7,6 +7,8 @@ package-lock.json
 out
 build
 coverage
+allure-results
+allure-report
 next-env.d.ts
 
 # Local data
