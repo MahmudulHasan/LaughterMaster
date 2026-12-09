@@ -26,6 +26,7 @@ Node 22+. Copy `.env.example` to `.env.local` for local secrets.
 - `npm run dev`: dev server
 - `npm run check`: lint + Prettier check + `tsc --noEmit` + all tests. This is the gate for "done", and CI runs it followed by `npm run build`.
 - `npm run test` runs all tests. A single file: `npx vitest run src/server/db/db.test.ts`. A single test by name: add `-t "name"`.
+- `npm run test:report`: run all tests and build the Allure report (one HTML file, `allure-report/index.html`). CI uploads it as the `allure-report` artifact on every push and pull request, and publishes the latest pushed one to GitHub Pages (https://mahmudulhasan.github.io/LaughterMaster/).
 - `npm run format`: Prettier write. Markdown and `.claude/` are deliberately not formatted.
 - `npm run db:generate`: create a migration in `drizzle/` after changing `src/server/db/schema.ts`.
 - `npm run db:migrate`: apply migrations to `DATABASE_URL` (hosted) or the local PGlite folder.

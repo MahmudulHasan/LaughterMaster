@@ -37,3 +37,7 @@ next-env.d.ts
 
 # OS
 .DS_Store
+
+# Allure (raw results and generated report)
+allure-results/
+allure-report/

@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "claude/**"]
   pull_request:
     branches: [main]
 
@@ -33,5 +33,62 @@ jobs:
       - name: Run checks
         run: npm run check
 
+      # The test run above writes Allure results; turn them into one HTML file.
+      # Runs even when checks fail, so failing tests show up in the report.
+      - name: Generate Allure report
+        if: ${{ !cancelled() && hashFiles('allure-results/*.json') != '' }}
+        run: |
+          npx allure generate
+          node -e '
+            const s = require("./allure-report/summary.json");
+            const rows = Object.entries(s.stats).map(([k, v]) => `| ${k} | ${v} |`);
+            console.log(["## Allure test report", "", `Status: **${s.status}**`, "", "| Result | Tests |", "|---|---|", ...rows, "", "Full report: https://mahmudulhasan.github.io/LaughterMaster/ (latest push), or download the `allure-report` artifact."].join("\n"));
+          ' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Allure report
+        if: ${{ !cancelled() && hashFiles('allure-report/index.html') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: allure-report/
+          retention-days: 14
+
       - name: Build
         run: npm run build
+
+  # Publishes the latest Allure report to GitHub Pages
+  # (https://mahmudulhasan.github.io/LaughterMaster/). Pushes only, so pull
+  # requests from forks can't overwrite it. Needs Settings → Pages → Source:
+  # "GitHub Actions".
+  pages:
+    name: Publish Allure report
+    needs: check
+    if: ${{ !cancelled() && github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download Allure report
+        uses: actions/download-artifact@v4
+        with:
+          name: allure-report
+          path: allure-report
+
+      - name: Set up Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: allure-report
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
