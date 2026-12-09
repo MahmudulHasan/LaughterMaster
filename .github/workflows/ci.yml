@@ -5,6 +5,9 @@ on:
     branches: [main, "claude/**"]
   pull_request:
     branches: [main]
+  # Lets you re-run the checks and republish the Allure report from the
+  # Actions tab (once this workflow is on main).
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -57,13 +60,13 @@ jobs:
         run: npm run build
 
   # Publishes the latest Allure report to GitHub Pages
-  # (https://mahmudulhasan.github.io/LaughterMaster/). Pushes only, so pull
-  # requests from forks can't overwrite it. Needs Settings → Pages → Source:
+  # (https://mahmudulhasan.github.io/LaughterMaster/). Pushes and manual runs only, so
+  # pull requests from forks can't overwrite it. Needs Settings → Pages → Source:
   # "GitHub Actions".
   pages:
     name: Publish Allure report
     needs: check
-    if: ${{ !cancelled() && github.event_name == 'push' }}
+    if: ${{ !cancelled() && github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     permissions:
       pages: write
